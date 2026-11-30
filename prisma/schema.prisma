@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model JobDescriptor {
+  id          String   @id @default(cuid())
+  title       String
+  department  String?
+  mustHave    String
+  niceToHave  String
+  maxCvs      Int      @default(50)
+  minScore    Int      @default(60)
+  status      String   @default("active")
+  interviewQuestions String @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  candidates  Candidate[]
+  activity    ActivityLog[]
+}
+
+model ActivityLog {
+  id              String   @id @default(cuid())
+  jobDescriptorId String
+  jobDescriptor   JobDescriptor @relation(fields: [jobDescriptorId], references: [id], onDelete: Cascade)
+  type            String
+  message         String
+  createdAt       DateTime @default(now())
+}
+
+model Candidate {
+  id              String   @id @default(cuid())
+  jobDescriptorId String
+  jobDescriptor   JobDescriptor @relation(fields: [jobDescriptorId], references: [id], onDelete: Cascade)
+  fileName        String
+  filePath        String?
+  rawText         String
+  fullName        String?
+  email           String?
+  phone           String?
+  yearsExperience Float?
+  extracted       String
+  score           Int?
+  verdict         String   @default("processing")
+  reasoning       String?
+  matchedMustHave String?
+  missingMustHave String?
+  status          String   @default("processing")
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+}
